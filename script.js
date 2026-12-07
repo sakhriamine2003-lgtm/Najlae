@@ -16,6 +16,8 @@ const TEXT = {
     deletePhoto: "Supprimer cette photo",
     hint: "Les photos ajoutées ici restent sur cet appareil seulement.",
     footer: "Fait avec soin, rien que pour toi.",
+    music: "Musique d’anniversaire", musicPlaying: "En lecture — appuie pour arrêter",
+    musicError: "Impossible de lire la musique sur cet appareil.",
     prev: "Précédent", next: "Suivant"
   },
   en: {
@@ -34,6 +36,8 @@ const TEXT = {
     deletePhoto: "Delete this photo",
     hint: "Photos added here stay on this device only.",
     footer: "Made with care, just for you.",
+    music: "Birthday music", musicPlaying: "Playing — press to stop",
+    musicError: "Unable to play music on this device.",
     prev: "Previous", next: "Next"
   }
 };
@@ -41,7 +45,13 @@ const TEXT = {
 /* ---------- Photos ----------
    Dans ton projet local, mets tes images dans un dossier "photos/"
    et ajoute leurs chemins ici, par ex. { src: "photos/1.jpg", caption: "Marrakech 2024" } */
-const PHOTOS = [];
+const PHOTOS = [
+  { src: "photos/1.jpg", caption: "" },
+  { src: "photos/2.jpg", caption: "" },
+  { src: "photos/3.jpg", caption: "" },
+  { src: "photos/4.jpg", caption: "" },
+  { src: "photos/5.jpg", caption: "" }
+];
 
 let lang = "fr";
 try { lang = localStorage.getItem("najlae-lang") || "fr"; } catch (e) {}
@@ -58,6 +68,7 @@ function applyLang(next, animate) {
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     document.getElementById("prev").setAttribute("aria-label", TEXT[lang].prev);
     document.getElementById("next").setAttribute("aria-label", TEXT[lang].next);
+    updateMusicStatus();
     renderGallery();
     try { localStorage.setItem("najlae-lang", lang); } catch (e) {}
   };
@@ -69,6 +80,75 @@ function applyLang(next, animate) {
 }
 document.querySelectorAll(".lang button").forEach(b =>
   b.addEventListener("click", () => { if (b.dataset.lang !== lang) applyLang(b.dataset.lang, true); }));
+
+/* ---------- Musique d'anniversaire ---------- */
+const musicButton = document.getElementById("music-btn");
+const musicStatus = document.getElementById("music-status");
+let musicContext = null;
+let musicError = false;
+
+function updateMusicStatus() {
+  musicButton.setAttribute("aria-pressed", String(musicContext !== null));
+  musicStatus.textContent = musicError ? TEXT[lang].musicError : musicContext ? TEXT[lang].musicPlaying : "";
+}
+
+musicButton.addEventListener("click", async () => {
+  if (musicContext) {
+    const context = musicContext;
+    musicContext = null;
+    updateMusicStatus();
+    try { await context.close(); } catch (error) { console.error("Music could not be stopped:", error); }
+    return;
+  }
+
+  musicButton.disabled = true;
+  musicError = false;
+  let context;
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) throw new Error("Web Audio is not supported");
+    context = new AudioContext();
+    if (context.state === "suspended") await context.resume();
+    const notes = [
+      [392, .25], [392, .25], [440, .5], [392, .5], [523.25, .5], [493.88, 1],
+      [392, .25], [392, .25], [440, .5], [392, .5], [587.33, .5], [523.25, 1],
+      [392, .25], [392, .25], [783.99, .5], [659.25, .5], [523.25, .5], [493.88, .5], [440, 1],
+      [698.46, .25], [698.46, .25], [659.25, .5], [523.25, .5], [587.33, .5], [523.25, 1]
+    ];
+    let start = context.currentTime + 0.05;
+    notes.forEach(([frequency, duration], index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.15, start + 0.02);
+      gain.gain.setValueAtTime(0.15, start + duration - 0.04);
+      gain.gain.linearRampToValueAtTime(0, start + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      if (index === notes.length - 1) oscillator.onended = () => {
+        if (musicContext !== context) return;
+        musicContext = null;
+        updateMusicStatus();
+        context.close().catch(error => console.error("Music could not be stopped:", error));
+      };
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+      start += duration;
+    });
+    musicContext = context;
+  } catch (error) {
+    console.error("Music could not be played:", error);
+    musicError = true;
+    if (context && context.state !== "closed") {
+      try { await context.close(); } catch (closeError) { console.error("Music could not be stopped:", closeError); }
+    }
+  } finally {
+    musicButton.disabled = false;
+    updateMusicStatus();
+  }
+});
 
 /* ---------- Galerie ---------- */
 const gallery = document.getElementById("gallery");
@@ -186,5 +266,20 @@ gallery.addEventListener("keydown", e => {
   }
   requestAnimationFrame(draw);
 })();
+
+const revealItems = document.querySelectorAll(".reveal");
+if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+  revealItems.forEach(el => el.classList.add("is-visible"));
+} else {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealItems.forEach(el => revealObserver.observe(el));
+}
 
 applyLang(lang, false);

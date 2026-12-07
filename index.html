@@ -26,9 +26,13 @@
     </div>
     <span class="eyebrow" data-i18n="eyebrow">Un bouquet de mots pour</span>
     <h1><span class="first">Najlae</span><span class="last">OHARB</span></h1>
+    <button type="button" class="music-btn" id="music-btn" aria-pressed="false">
+      <span aria-hidden="true">♫</span> <span data-i18n="music">Musique d’anniversaire</span>
+    </button>
+    <p class="music-status" id="music-status" role="status"></p>
   </header>
 
-  <section class="flowers fade" aria-labelledby="t-flowers">
+  <section class="flowers fade reveal" aria-labelledby="t-flowers">
     <h2 id="t-flowers" data-i18n="flowersTitle">Le langage des fleurs</h2>
     <p data-i18n="flowers1">On dit que chaque fleur a son propre langage. La rose parle d'affection, la pivoine de bonheur, le jasmin de douceur et le tournesol de lumière.</p>
     <p data-i18n="flowers2">S'il fallait choisir une seule fleur pour toi, ce serait impossible. Il faudrait un bouquet entier, un peu de chaque couleur, parce qu'une seule ne suffirait pas à dire tout ce que tu apportes autour de toi.</p>
@@ -40,14 +44,14 @@
     </ul>
   </section>
 
-  <section class="letter fade" aria-labelledby="t-letter">
+  <section class="letter fade reveal" aria-labelledby="t-letter">
     <h2 id="t-letter" data-i18n="letterTitle">Chère Najlae,</h2>
     <p data-i18n="l1">25 ans, c’est le début d’une nouvelle et magnifique aventure. Je te souhaite une vie remplie de bonheur, de belles surprises et de rêves qui deviennent réalité. Que chaque jour t’apporte une nouvelle raison de sourire, que tes ambitions te mènent toujours plus loin et que tu sois entourée de personnes qui t’aiment sincèrement.</p>
     <p data-i18n="l2">Tu es une personne précieuse, avec cette belle énergie qui rend les moments plus agréables et les souvenirs plus beaux. Ne change jamais cette belle personnalité qui te rend unique. Profite pleinement de cette nouvelle année, elle mérite d’être aussi belle que toi.</p>
     <p class="highlight"><strong data-i18n="l3">Joyeux 25ᵉ anniversaire ! Que le meilleur reste à venir. ❤️</strong></p>
   </section>
 
-  <section aria-labelledby="t-photos">
+  <section class="reveal" aria-labelledby="t-photos">
     <div class="gal-head">
       <h2 id="t-photos" data-i18n="photosTitle">Nos souvenirs</h2>
       <label class="add">
@@ -63,7 +67,7 @@
     <p class="hint" data-i18n="hint">Les photos ajoutées ici restent sur cet appareil seulement.</p>
   </section>
 
-  <footer data-i18n="footer">Fait avec soin, rien que pour toi.</footer>
+  <footer class="reveal" data-i18n="footer">Fait avec soin, rien que pour toi.</footer>
 </main>
 
 <script src="script.js"></script>

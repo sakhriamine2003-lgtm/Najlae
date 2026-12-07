@@ -20,6 +20,7 @@ const PHOTOS = [
 
 ## Lancer
 Ouvre simplement `index.html` dans le navigateur (ou avec Live Server dans VS Code).
+Le bouton « Musique d’anniversaire » lance ou arrête une mélodie instrumentale, sans fichier audio externe.
 
 ## Modifier les textes
 Tous les textes sont dans l'objet `TEXT` en haut de `script.js` (`fr` et `en`).
