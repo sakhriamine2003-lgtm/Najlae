@@ -13,6 +13,7 @@ const TEXT = {
     l3: "Joyeux 25ᵉ anniversaire ! Que le meilleur reste à venir. ❤️",
     photosTitle: "Nos souvenirs", addPhotos: "Ajouter des photos",
     emptyPhoto: "Ajoute une photo ici", caption: "Souvenir",
+    deletePhoto: "Supprimer cette photo",
     hint: "Les photos ajoutées ici restent sur cet appareil seulement.",
     footer: "Fait avec soin, rien que pour toi.",
     prev: "Précédent", next: "Suivant"
@@ -30,6 +31,7 @@ const TEXT = {
     l3: "Happy 25th birthday! May the best be yet to come. ❤️",
     photosTitle: "Our memories", addPhotos: "Add photos",
     emptyPhoto: "Add a photo here", caption: "Memory",
+    deletePhoto: "Delete this photo",
     hint: "Photos added here stay on this device only.",
     footer: "Made with care, just for you.",
     prev: "Previous", next: "Next"
@@ -93,13 +95,27 @@ function renderGallery() {
     const cap = document.createElement("figcaption");
     cap.textContent = (p && p.caption) || `${t.caption} n°${i + 1}`;
     fig.append(frame, cap);
+    if (p && p.userAdded) {
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "photo-delete";
+      deleteButton.setAttribute("aria-label", t.deletePhoto);
+      deleteButton.title = t.deletePhoto;
+      deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';
+      deleteButton.addEventListener("click", () => {
+        URL.revokeObjectURL(p.src);
+        PHOTOS.splice(i, 1);
+        renderGallery();
+      });
+      fig.appendChild(deleteButton);
+    }
     gallery.appendChild(fig);
   });
 }
 
 document.getElementById("photo-input").addEventListener("change", e => {
   const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
-  files.forEach(f => PHOTOS.push({ src: URL.createObjectURL(f), caption: "" }));
+  files.forEach(f => PHOTOS.push({ src: URL.createObjectURL(f), caption: "", userAdded: true }));
   renderGallery();
   e.target.value = "";
 });
